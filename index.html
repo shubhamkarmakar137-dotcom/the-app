@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathLingo — Class 9–12 (Plain English)</title>
+  <style>
+    :root {
+      --bg: #131f24;
+      --surface: #1b2a31;
+      --border: #2b3e47;
+      --text: #f1f5f9;
+      --muted: #8aa0aa;
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --blue: #1cb0f6;
+      --blue-dark: #1899d6;
+      --red: #ff4b4b;
+      --red-dark: #ea2b2b;
+      --yellow: #ffc800;
+      --yellow-dark: #e0a800;
+      --purple: #ce82ff;
+      --purple-dark: #a568cc;
+      --locked: #37464f;
+      --locked-dark: #28343b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Stats Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      border-bottom: 2px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand { font-weight: 800; font-size: 20px; color: var(--green); letter-spacing: 0.4px; }
+    .brand span { color: var(--muted); font-size: 13px; font-weight: 700; margin-left: 6px; }
+
+    .stats { display: flex; gap: 18px; font-weight: 800; font-size: 15px; }
+    .stat-streak { color: #ff9600; }
+    .stat-xp { color: var(--yellow); }
+    .stat-hearts { color: var(--red); }
+
+    /* HOME: Duolingo Lesson Path */
+    #homeView {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 60px;
+      gap: 10px;
+    }
+
+    .unit-banner {
+      width: 100%;
+      max-width: 480px;
+      background: var(--green);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin: 18px 0 32px;
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    .unit-banner.unit2 {
+      background: var(--purple);
+      box-shadow: 0 4px 0 var(--purple-dark);
+    }
+
+    .unit-banner small { text-transform: uppercase; font-weight: 800; opacity: 0.9; letter-spacing: 0.8px; }
+    .unit-banner h2 { font-size: 20px; margin-top: 2px; }
+
+    .path {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 34px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .node-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .node-wrap.offset-r { transform: translateX(48px); }
+    .node-wrap.offset-l { transform: translateX(-42px); }
+
+    .node-btn {
+      width: 78px;
+      height: 70px;
+      border-radius: 50%;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease;
+    }
+
+    .node-btn.active { background: var(--green); box-shadow: 0 7px 0 var(--green-dark); }
+    .node-btn.completed { background: var(--yellow); box-shadow: 0 7px 0 var(--yellow-dark); }
+    .node-btn.locked { background: var(--locked); box-shadow: 0 7px 0 var(--locked-dark); cursor: not-allowed; opacity: 0.7; }
+    .node-btn:not(.locked):active { transform: translateY(5px); box-shadow: 0 2px 0 var(--green-dark); }
+
+    .node-label { margin-top: 12px; font-weight: 700; font-size: 14px; color: var(--text); }
+    .node-sub { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .start-pill {
+      position: absolute;
+      top: -36px;
+      background: #fff;
+      color: var(--green-dark);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.6px;
+      animation: bounce 1.4s infinite;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* LESSON VIEW */
+    #lessonView {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .lesson-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 24px;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 26px; font-weight: 800; cursor: pointer; }
+    .progress-track { flex: 1; height: 16px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--green); border-radius: 999px; transition: width 0.3s ease; }
+
+    .lesson-body {
+      flex: 1;
+      max-width: 700px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .grade-tag {
+      align-self: flex-start;
+      background: rgba(206, 130, 255, 0.16);
+      color: var(--purple);
+      border: 1px solid rgba(206, 130, 255, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .prompt-row { display: flex; align-items: center; gap: 14px; }
+
+    /* Reactive Mascot */
+    .mascot-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .mascot {
+      width: 96px;
+      height: 96px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      padding-top: 6px;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, filter 0.5s ease;
+    }
+
+    .mascot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform-origin: bottom center;
+      transition: transform 0.45s ease;
+    }
+
+    .mascot.state-active img {
+      animation: breathe 2.6s ease-in-out infinite;
+    }
+
+    .mascot.state-looking {
+      border-color: var(--blue);
+      box-shadow: 0 0 16px rgba(28, 176, 246, 0.28);
+    }
+    .mascot.state-looking img {
+      transform: scale(1.12) translateY(4px);
+      animation: curiousTilt 2.8s ease-in-out infinite;
+    }
+
+    .mascot.state-sleeping {
+      border-color: #3a4a55;
+      filter: brightness(0.72) saturate(0.8);
+    }
+    .mascot.state-sleeping img {
+      transform: translateY(14px) rotate(-6deg) scale(1.04);
+      animation: sleepBreath 3.6s ease-in-out infinite;
+    }
+
+    .mascot.state-wake img {
+      animation: wakePop 0.38s cubic-bezier(0.2, 1.5, 0.4, 1);
+    }
+
+    .zzz {
+      position: absolute;
+      top: -8px;
+      right: -2px;
+      font-weight: 900;
+      color: var(--blue);
+      font-size: 16px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .mascot-wrap.is-sleeping .zzz {
+      animation: floatZ 2.4s ease-in-out infinite;
+    }
+    .mascot-wrap.is-sleeping .zzz:nth-child(3) {
+      animation-delay: 0.8s;
+      font-size: 13px;
+      right: 10px;
+    }
+    .mascot-wrap.is-sleeping .zzz:nth-child(4) {
+      animation-delay: 1.6s;
+      font-size: 11px;
+      right: -8px;
+    }
+
+    .mascot-status {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .mascot-wrap.show-status .mascot-status {
+      opacity: 1;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.03) translateY(-2px); }
+    }
+    @keyframes curiousTilt {
+      0%, 100% { transform: scale(1.12) translateY(4px) rotate(0deg); }
+      50% { transform: scale(1.14) translateY(2px) rotate(2.5deg); }
+    }
+    @keyframes sleepBreath {
+      0%, 100% { transform: translateY(14px) rotate(-6deg) scale(1.04); }
+      50% { transform: translateY(16px) rotate(-7.5deg) scale(1.02); }
+    }
+    @keyframes wakePop {
+      0% { transform: translateY(14px) scale(0.95); }
+      55% { transform: translateY(-6px) scale(1.08); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes floatZ {
+      0% { opacity: 0; transform: translate(0, 8px) scale(0.8); }
+      40% { opacity: 1; }
+      100% { opacity: 0; transform: translate(12px, -22px) scale(1.15); }
+    }
+
+    .speech {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 16px;
+      line-height: 1.45;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .speech strong { color: var(--blue); }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: 245px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+    }
+
+    /* Smooth Sliders + Type-in Boxes */
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .slider-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-top label { font-weight: 800; font-size: 14px; color: var(--text); }
+
+    .num-input {
+      width: 60px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      color: var(--blue);
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      padding: 4px 6px;
+      outline: none;
+    }
+
+    .num-input:focus { border-color: var(--blue); }
+    .num-input::-webkit-outer-spin-button,
+    .num-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    input[type="range"].smooth-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].smooth-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+    }
+
+    .range-marks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: -6px;
+    }
+
+    /* Prime Grid */
+    .prime-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .prime-tile {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 0 var(--border);
+      border-radius: 12px;
+      padding: 18px 0;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .prime-tile.selected {
+      background: rgba(28, 176, 246, 0.2);
+      border-color: var(--blue);
+      box-shadow: 0 4px 0 var(--blue-dark);
+      color: var(--blue);
+    }
+
+    /* Bottom Action Footer */
+    .lesson-footer {
+      border-top: 2px solid var(--border);
+      padding: 20px 24px;
+      background: var(--bg);
+      transition: background 0.2s ease;
+    }
+
+    .lesson-footer.correct { background: #14361d; border-top-color: var(--green-dark); }
+    .lesson-footer.wrong { background: #3d1818; border-top-color: var(--red-dark); }
+
+    .footer-inner {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .feedback-text h3 { font-size: 20px; }
+    .feedback-text p { font-size: 14px; color: var(--text); opacity: 0.9; margin-top: 2px; }
+
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 32px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    .btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-dark); }
+    .btn-primary.wrong { background: var(--red); box-shadow: 0 4px 0 var(--red-dark); }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">MathLingo <span>Class 9–12, explained simply</span></div>
+    <div class="stats">
+      <div class="stat-streak">🔥 <span id="streakVal">1</span></div>
+      <div class="stat-xp">⚡ <span id="xpVal">0</span> XP</div>
+      <div class="stat-hearts">❤️ <span id="heartsVal">5</span></div>
+    </div>
+  </div>
+
+  <!-- HOME PATH VIEW -->
+  <section id="homeView"></section>
+
+  <!-- LESSON VIEW -->
+  <section id="lessonView">
+    <div class="lesson-header">
+      <button class="close-btn" onclick="exitLesson()">✕</button>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="lesson-body">
+      <div class="grade-tag" id="gradeTag">Class 9–10 Syllabus</div>
+
+      <div class="prompt-row">
+        <div class="mascot-wrap" id="mascotWrap">
+          <div class="mascot state-active" id="lessonMascot">
+            <img src="pochita_idle.png" alt="Female Pochita mascot" onerror="this.outerHTML='🍞';" />
+          </div>
+          <span class="zzz">Z</span>
+          <span class="zzz">z</span>
+          <span class="zzz">z</span>
+          <div class="mascot-status" id="mascotStatus">...</div>
+        </div>
+        <div class="speech" id="lessonPrompt">Loading...</div>
+      </div>
+
+      <!-- Canvas Area (shared by Triangles, Slopes, and Quadratics) -->
+      <div id="canvasArea" style="display:none; flex-direction:column; gap:14px;">
+        <canvas class="viz-canvas" id="vizCanvas"></canvas>
+        <div class="sliders" id="slidersContainer"></div>
+      </div>
+
+      <!-- Prime Grid Area -->
+      <div id="primeArea" class="prime-grid" style="display:none;"></div>
+    </div>
+
+    <div class="lesson-footer" id="lessonFooter">
+      <div class="footer-inner">
+        <div class="feedback-text" id="feedbackText"></div>
+        <button class="btn-primary" id="actionBtn" onclick="handleAction()">CHECK</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let state = {
+      unlockedUpTo: 0,
+      xp: 0,
+      streak: 1,
+      hearts: 5,
+      activeLessonIdx: null,
+      checked: false,
+      lastResult: false,
+      selectedPrimes: new Set(),
+      values: {}
+    };
+
+    const lessons = [
+      // UNIT 1: Class 9-10 Geometry & Number Theory
+      {
+        unit: 1,
+        unitTitle: "Triangles & Primes",
+        unitSub: "Class 9–10 Core",
+        title: "Make It Close",
+        icon: "📐",
+        grade: "Class 9 Geometry (Easy Version)",
+        type: "triangle_valid",
+        prompt: "Think of three sticks. If one stick is <strong>too long</strong>, the other two can't reach each other to close the triangle. Slide or type sides (1–20) so they connect!",
+        controls: [
+          { key: "a", label: "Side a", min: 1, max: 20, val: 3 },
+          { key: "b", label: "Side b", min: 1, max: 20, val: 4 },
+          { key: "c", label: "Side c", min: 1, max: 20, val: 12 }
+        ]
+      },
+      {
+        unit: 1,
+        title: "Right Angle (90°)",
+        icon: "📏",
+        grade: "Class 10 Trig & Pythagoras",
+        type: "triangle_right",
+        prompt: "A perfect square corner happens when the two shorter sides squared add up to the longest side squared (<strong>a² + b² = c²</strong>). Hit 90°!",
+        controls: [
+          { key: "a", label: "Side a", min: 1, max: 20, val: 5 },
+          { key: "b", label: "Side b", min: 1, max: 20, val: 5 },
+          { key: "c", label: "Side c", min: 1, max: 20, val: 9 }
+        ]
+      },
+      {
+        unit: 1,
+        title: "Prime Hunt",
+        icon: "🔢",
+        grade: "Class 9–10 Number Theory",
+        type: "primes",
+        prompt: "Prime numbers are the <strong>unbreakable building blocks</strong> of math—you can only split them by 1 and themselves. Tap ALL the primes below.",
+        numbers: [2, 4, 5, 6, 7, 9, 11, 12, 13, 15]
+      },
+      // UNIT 2: Class 10-12 Algebra & Graphs
+      {
+        unit: 2,
+        unitTitle: "Lines & Curves",
+        unitSub: "Class 10–12 Graphs",
+        title: "Line Steepness (Slope)",
+        icon: "📈",
+        grade: "Class 10–11 Coordinate Geometry",
+        type: "line_slope",
+        prompt: "In <strong>y = mx + b</strong>, <strong>m</strong> is how steep the ramp is, and <strong>b</strong> is where it starts on the center line. Make the line hit <strong>slope m = 2</strong> and <strong>start b = 3</strong>!",
+        controls: [
+          { key: "m", label: "Slope (m)", min: -10, max: 10, val: 1 },
+          { key: "b", label: "Start (b)", min: -10, max: 10, val: 0 }
+        ]
+      },
+      {
+        unit: 2,
+        title: "Flip the Curve",
+        icon: "🎢",
+        grade: "Class 11–12 Quadratics",
+        type: "quadratic",
+        prompt: "In <strong>y = ax² + c</strong>, <strong>a</strong> controls if the bowl smiles up (+) or frowns down (-). Make it an <strong>upside-down arch</strong> whose peak sits at <strong>c = 6</strong>!",
+        controls: [
+          { key: "a", label: "Bend (a)", min: -5, max: 5, val: 1 },
+          { key: "c", label: "Peak (c)", min: -10, max: 10, val: 0 }
+        ]
+      }
+    ];
+
+    function isPrime(n) {
+      if (n < 2) return false;
+      for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;
+      return true;
+    }
+
+    function updateTopbar() {
+      document.getElementById("xpVal").textContent = state.xp;
+      document.getElementById("streakVal").textContent = state.streak;
+      document.getElementById("heartsVal").textContent = state.hearts;
+    }
+
+    function renderPath() {
+      const home = document.getElementById("homeView");
+      home.innerHTML = "";
+
+      [1, 2].forEach(unitNum => {
+        const unitLessons = lessons.map((l, idx) => ({ ...l, idx })).filter(l => l.unit === unitNum);
+        const banner = document.createElement("div");
+        banner.className = "unit-banner" + (unitNum === 2 ? " unit2" : "");
+        banner.innerHTML = `<small>Unit ${unitNum} • ${unitLessons[0].unitSub}</small><h2>${unitLessons[0].unitTitle}</h2>`;
+        home.appendChild(banner);
+
+        const path = document.createElement("div");
+        path.className = "path";
+
+        unitLessons.forEach((l, localIdx) => {
+          const wrap = document.createElement("div");
+          wrap.className = "node-wrap" + (localIdx % 3 === 1 ? " offset-r" : localIdx % 3 === 2 ? " offset-l" : "");
+
+          if (l.idx === state.unlockedUpTo) {
+            const pill = document.createElement("div");
+            pill.className = "start-pill";
+            pill.textContent = "START";
+            wrap.appendChild(pill);
+          }
+
+          const btn = document.createElement("button");
+          btn.className = "node-btn " + (
+            l.idx < state.unlockedUpTo ? "completed" :
+            l.idx === state.unlockedUpTo ? "active" : "locked"
+          );
+          btn.textContent = l.idx < state.unlockedUpTo ? "⭐" : l.icon;
+          if (l.idx <= state.unlockedUpTo) btn.onclick = () => startLesson(l.idx);
+
+          const lbl = document.createElement("div");
+          lbl.className = "node-label";
+          lbl.textContent = l.title;
+
+          const sub = document.createElement("div");
+          sub.className = "node-sub";
+          sub.textContent = l.grade;
+
+          wrap.appendChild(btn);
+          wrap.appendChild(lbl);
+          wrap.appendChild(sub);
+          path.appendChild(wrap);
+        });
+
+        home.appendChild(path);
+      });
+    }
+
+    function buildSliders(controlDefs) {
+      const container = document.getElementById("slidersContainer");
+      container.innerHTML = "";
+      state.values = {};
+
+      controlDefs.forEach(def => {
+        state.values[def.key] = def.val;
+        const card = document.createElement("div");
+        card.className = "slider-card";
+
+        card.innerHTML = `
+          <div class="slider-top">
+            <label for="num_${def.key}">${def.label}</label>
+            <input class="num-input" id="num_${def.key}" type="number" min="${def.min}" max="${def.max}" value="${def.val}" />
+          </div>
+          <input class="smooth-slider" id="slide_${def.key}" type="range" min="${def.min}" max="${def.max}" step="0.01" value="${def.val}" />
+          <div class="range-marks"><span>${def.min}</span><span>${Math.round((def.min + def.max) / 2)}</span><span>${def.max}</span></div>
+        `;
+        container.appendChild(card);
+
+        const slide = card.querySelector(`#slide_${def.key}`);
+        const num = card.querySelector(`#num_${def.key}`);
+
+        const clamp = (v) => {
+          const n = Math.round(Number(v));
+          if (Number.isNaN(n)) return def.val;
+          return Math.max(def.min, Math.min(def.max, n));
+        };
+
+        slide.addEventListener("input", () => {
+          if (state.checked) return;
+          const rounded = Math.round(Number(slide.value));
+          state.values[def.key] = rounded;
+          num.value = rounded;
+          renderViz();
+        });
+
+        slide.addEventListener("change", () => {
+          const rounded = Math.round(Number(slide.value));
+          slide.value = rounded;
+          num.value = rounded;
+          state.values[def.key] = rounded;
+          renderViz();
+        });
+
+        num.addEventListener("input", () => {
+          if (state.checked || num.value === "" || num.value === "-") return;
+          const c = clamp(num.value);
+          state.values[def.key] = c;
+          slide.value = c;
+          renderViz();
+        });
+
+        num.addEventListener("blur", () => {
+          const c = clamp(num.value);
+          num.value = c;
+          slide.value = c;
+          state.values[def.key] = c;
+          renderViz();
+        });
+      });
+    }
+
+    function startLesson(idx) {
+      state.activeLessonIdx = idx;
+      state.checked = false;
+      state.selectedPrimes.clear();
+
+      const l = lessons[idx];
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("lessonView").style.display = "flex";
+      document.getElementById("gradeTag").textContent = l.grade;
+      document.getElementById("lessonPrompt").innerHTML = l.prompt;
+      document.getElementById("progressFill").style.width = "35%";
+
+      const footer = document.getElementById("lessonFooter");
+      footer.className = "lesson-footer";
+      document.getElementById("feedbackText").innerHTML = "";
+      const btn = document.getElementById("actionBtn");
+      btn.textContent = "CHECK";
+      btn.className = "btn-primary";
+
+      const canvasArea = document.getElementById("canvasArea");
+      const primeArea = document.getElementById("primeArea");
+
+      if (l.type === "primes") {
+        canvasArea.style.display = "none";
+        primeArea.style.display = "grid";
+        primeArea.innerHTML = "";
+        l.numbers.forEach(num => {
+          const tile = document.createElement("div");
+          tile.className = "prime-tile";
+          tile.textContent = num;
+          tile.onclick = () => {
+            if (state.checked) return;
+            if (state.selectedPrimes.has(num)) {
+              state.selectedPrimes.delete(num);
+              tile.classList.remove("selected");
+            } else {
+              state.selectedPrimes.add(num);
+              tile.classList.add("selected");
+            }
+          };
+          primeArea.appendChild(tile);
+        });
+      } else {
+        primeArea.style.display = "none";
+        canvasArea.style.display = "flex";
+        buildSliders(l.controls);
+        renderViz();
+      }
+
+      resetMascotIdle();
+    }
+
+    function exitLesson() {
+      clearIdleTimers();
+      document.getElementById("lessonView").style.display = "none";
+      document.getElementById("homeView").style.display = "flex";
+      renderPath();
+    }
+
+    const vizCanvas = document.getElementById("vizCanvas");
+    const ctx = vizCanvas.getContext("2d");
+
+    function drawAxes(w, h, step = 22) {
+      ctx.strokeStyle = "#24343d";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = (w / 2) % step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+      for (let y = (h / 2) % step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+      ctx.stroke();
+
+      ctx.strokeStyle = "#48616f";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+      ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+      ctx.stroke();
+    }
+
+    function renderViz() {
+      const l = lessons[state.activeLessonIdx];
+      if (!l) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = vizCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      vizCanvas.width = rect.width * dpr;
+      vizCanvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (l.type.startsWith("triangle")) {
+        const { a, b, c } = state.values;
+        const valid = (a + b > c) && (a + c > b) && (b + c > a);
+        if (!valid) {
+          ctx.fillStyle = "#ff4b4b";
+          ctx.font = "bold 17px system-ui";
+          ctx.textAlign = "center";
+          ctx.fillText("Sides don't connect! (Any two must add up to MORE than the 3rd)", w / 2, h / 2);
+          ctx.textAlign = "left";
+          return;
+        }
+        const cosA = Math.max(-1, Math.min(1, (b*b + c*c - a*a) / (2*b*c)));
+        const cosB = Math.max(-1, Math.min(1, (a*a + c*c - b*b) / (2*a*c)));
+        const degA = Math.acos(cosA) * 180 / Math.PI;
+        const degB = Math.acos(cosB) * 180 / Math.PI;
+        const degC = 180 - degA - degB;
+
+        const cx = b * cosA;
+        const cy = -b * Math.sin(Math.acos(cosA));
+        const scale = Math.min(w, h) * 0.58 / Math.max(a, b, c);
+        const ox = w / 2 - ((c + cx) / 3) * scale;
+        const oy = h / 2 - (cy / 3) * scale;
+
+        const pA = { x: ox, y: oy }, pB = { x: ox + c * scale, y: oy }, pC = { x: ox + cx * scale, y: oy + cy * scale };
+        ctx.fillStyle = "rgba(28, 176, 246, 0.22)";
+        ctx.strokeStyle = "#1cb0f6";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.lineTo(pC.x, pC.y); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "bold 14px system-ui";
+        ctx.fillText(`${degA.toFixed(0)}°`, pA.x - 28, pA.y + 18);
+        ctx.fillText(`${degB.toFixed(0)}°`, pB.x + 6, pB.y + 18);
+        ctx.fillText(`${degC.toFixed(0)}°`, pC.x - 12, pC.y - 10);
+
+      } else if (l.type === "line_slope") {
+        const { m, b } = state.values;
+        const step = 18;
+        drawAxes(w, h, step);
+
+        ctx.strokeStyle = "#1cb0f6";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          const x = (px - w / 2) / step;
+          const y = m * x + b;
+          const py = h / 2 - y * step;
+          if (px === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffc800";
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2 - b * step, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "bold 15px system-ui";
+        ctx.fillText(`y = ${m}x ${b >= 0 ? "+" : "-"} ${Math.abs(b)}`, 14, 24);
+
+      } else if (l.type === "quadratic") {
+        const { a, c } = state.values;
+        const step = 16;
+        drawAxes(w, h, step);
+
+        ctx.strokeStyle = "#ce82ff";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          const x = (px - w / 2) / step;
+          const y = a * x * x * 0.25 + c;
+          const py = h / 2 - y * step;
+          if (px === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffc800";
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2 - c * step, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "bold 15px system-ui";
+        ctx.fillText(`y = ${a}x² ${c >= 0 ? "+" : "-"} ${Math.abs(c)}`, 14, 24);
+      }
+    }
+
+    function handleAction() {
+      if (state.checked) {
+        if (state.lastResult) {
+          if (state.activeLessonIdx === state.unlockedUpTo) state.unlockedUpTo++;
+          exitLesson();
+        } else {
+          startLesson(state.activeLessonIdx);
+        }
+        return;
+      }
+
+      const l = lessons[state.activeLessonIdx];
+      let ok = false;
+      let msg = "";
+
+      if (l.type === "triangle_valid") {
+        const { a, b, c } = state.values;
+        ok = (a + b > c) && (a + c > b) && (b + c > a);
+        msg = ok ? "Triangle inequality passed!" : "Any two sides must add up to MORE than the third.";
+      } else if (l.type === "triangle_right") {
+        const s = [state.values.a, state.values.b, state.values.c].sort((x, y) => x - y);
+        ok = (s[0] * s[0] + s[1] * s[1] === s[2] * s[2]);
+        msg = ok ? `Nailed it! (${s[0]}, ${s[1]}, ${s[2]}) makes a perfect 90° corner.` : "Hint: try (3, 4, 5), (5, 12, 13), (6, 8, 10), or (8, 15, 17).";
+      } else if (l.type === "primes") {
+        const expected = l.numbers.filter(isPrime);
+        ok = expected.length === state.selectedPrimes.size && expected.every(n => state.selectedPrimes.has(n));
+        msg = ok ? "You spotted every single prime!" : "Check again—primes can only be divided evenly by 1 and themselves.";
+      } else if (l.type === "line_slope") {
+        ok = (state.values.m === 2 && state.values.b === 3);
+        msg = ok ? "Spot on! Steepness m = 2, starting height b = 3." : "Set Slope (m) to 2 and Start (b) to 3.";
+      } else if (l.type === "quadratic") {
+        ok = (state.values.a < 0 && state.values.c === 6);
+        msg = ok ? "Negative 'a' flips the bowl upside down, and c = 6 puts the peak right at 6!" : "Make Bend (a) negative so it curves down, and Peak (c) equal to 6.";
+      }
+
+      state.checked = true;
+      state.lastResult = ok;
+
+      const footer = document.getElementById("lessonFooter");
+      const fb = document.getElementById("feedbackText");
+      const btn = document.getElementById("actionBtn");
+
+      if (ok) {
+        state.xp += 15;
+        document.getElementById("progressFill").style.width = "100%";
+        footer.className = "lesson-footer correct";
+        fb.innerHTML = `<h3 style="color:var(--green)">Nice! +15 XP</h3><p>${msg}</p>`;
+        btn.textContent = "CONTINUE";
+        btn.className = "btn-primary";
+      } else {
+        state.hearts = Math.max(0, state.hearts - 1);
+        footer.className = "lesson-footer wrong";
+        fb.innerHTML = `<h3 style="color:var(--red)">Not quite</h3><p>${msg}</p>`;
+        btn.textContent = "TRY AGAIN";
+        btn.className = "btn-primary wrong";
+      }
+      updateTopbar();
+    }
+
+    // --- Reactive Mascot Idle -> Looking -> Sleeping -> Wake-up Controller ---
+    const mascotWrap = document.getElementById("mascotWrap");
+    const lessonMascot = document.getElementById("lessonMascot");
+    const mascotStatus = document.getElementById("mascotStatus");
+
+    let idleTimers = [];
+    let mascotState = "active";
+
+    function clearIdleTimers() {
+      idleTimers.forEach(t => clearTimeout(t));
+      idleTimers = [];
+    }
+
+    function setMascotState(next) {
+      if (mascotState === next) return;
+      const wasSleeping = mascotState === "sleeping";
+      mascotState = next;
+
+      lessonMascot.classList.remove("state-active", "state-looking", "state-sleeping", "state-wake");
+      mascotWrap.classList.remove("is-sleeping", "show-status");
+
+      if (next === "active") {
+        if (wasSleeping) {
+          lessonMascot.classList.add("state-wake");
+          mascotStatus.textContent = "Huh?! Awake!";
+          mascotWrap.classList.add("show-status");
+          setTimeout(() => {
+            if (mascotState === "active") {
+              lessonMascot.classList.remove("state-wake");
+              lessonMascot.classList.add("state-active");
+              mascotWrap.classList.remove("show-status");
+            }
+          }, 600);
+        } else {
+          lessonMascot.classList.add("state-active");
+        }
+      } else if (next === "looking") {
+        lessonMascot.classList.add("state-looking");
+        mascotStatus.textContent = "Still there?";
+        mascotWrap.classList.add("show-status");
+      } else if (next === "sleeping") {
+        lessonMascot.classList.add("state-sleeping");
+        mascotWrap.classList.add("is-sleeping", "show-status");
+        mascotStatus.textContent = "Sleeping...";
+      }
+    }
+
+    function resetMascotIdle() {
+      if (document.getElementById("lessonView").style.display !== "flex") return;
+      clearIdleTimers();
+      setMascotState("active");
+      idleTimers.push(setTimeout(() => setMascotState("looking"), 6000));
+      idleTimers.push(setTimeout(() => setMascotState("sleeping"), 12000));
+    }
+
+    ["pointerdown", "input", "keydown", "touchstart"].forEach(evt => {
+      document.addEventListener(evt, resetMascotIdle, { passive: true });
+    });
+
+    updateTopbar();
+    renderPath();
+  </script>
+</body>
+</html>
